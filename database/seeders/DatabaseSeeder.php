@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\JopVacancy;
 use App\Models\JopApplication;
 use App\Models\Resume;
+use Faker\Factory as Faker;
 
 
 class DatabaseSeeder extends Seeder
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
 
+        $faker = Faker::create();
         // seed the root admin 
         User::firstOrCreate([
             'email' => 'admin@admin.com',
@@ -49,7 +51,7 @@ class DatabaseSeeder extends Seeder
         foreach ($jobData['companies'] as $company) {
             //create company Owner
             $companyOwner = User::firstOrCreate([
-                'email' => fake()->unique()->safeEmail(),
+                'email' => $faker->unique()->safeEmail(),
             ], [
                 'name' => $company['name'],
                 'password' => Hash::make(12345678),
@@ -94,9 +96,9 @@ class DatabaseSeeder extends Seeder
             $jobVacancy = JopVacancy::inRandomOrder()->first();
             //create applicant (job-seeker)
             $applicant = User::firstOrCreate([
-                'email' => fake()->unique()->safeEmail(),
+                'email' => $faker->unique()->safeEmail(),
             ], [
-                'name' => fake()->name(),
+                'name' => $faker->name(),
                 'password' => Hash::make(12345678),
                 'role' => 'jop-seeker',
                 'email_verified_at' => now()
