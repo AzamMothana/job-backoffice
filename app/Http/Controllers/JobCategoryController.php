@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use PHPUnit\Util\PHP\Job;
+use App\Models\JopCategory;
+use App\Http\Requests\JobCategoryCreateRequest;
+use App\Http\Requests\JobCategoryUpdateRequest;
+
+class JobCategoryController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        //Active
+        $query = JopCategory::latest();
+
+        //Archive
+        if($request->input('archived') == 'true'){
+            $query->onlyTrashed();
+        }
+
+        $categories = $query->paginate(10)->onEachSide(1);
+        return view('job-category.index', compact('categories'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('job-category.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(JobCategoryCreateRequest $request)
+    {
+        $validatedData = $request->validated();
+        JopCategory::create($validatedData);
+
+        return redirect()->route('job-categories.index')->with('success', 'Job category created successfully.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $category = JopCategory::findOrFail($id);
+        return view('job-category.edit', compact('category'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(JobCategoryUpdateRequest $request, string $id)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255'
+        ]);
+        
+        $category = JopCategory::findOrFail($id);
+
+        $category->update($validated);
+
+        return redirect()->route('job-categories.index')->with('success', 'Job category updated successfully.');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $category = JopCategory::findOrFail($id);
+
+        $category->delete();
+        return redirect()->route('job-categories.index')->with('success', 'Job category archived successfully.');
+    }
+
+    /**
+     * Restore the specified resource from storage.
+     */
+    public function restore(string $id)
+    {
+        $category = JopCategory::withTrashed()->findOrFail($id);
+        $category->restore();
+        return redirect()->route('job-categories.index', ['archived' => 'true'])->with('success', 'Job category restored successfully.');
+    }
+}
